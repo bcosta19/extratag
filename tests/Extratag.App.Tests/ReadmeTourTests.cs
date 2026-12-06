@@ -82,15 +82,20 @@ public sealed class ReadmeTourTests : IDisposable
             foreach (var (tag, query, frame) in new[] { ("Transporte", "uber", "transporte"), ("Mercado", "supermercado", "mercado") })
             {
                 Assert.True(search.Focus());
+                Frame(window, $"{frame}-0");
                 window.KeyTextInput(query);
                 Pump();
                 var checkboxes = Enumerable.Range(0, 3).Select(row =>
                     list.ContainerFromIndex(row)!.GetVisualDescendants().OfType<CheckBox>()
                         .First(c => AutomationProperties.GetName(c) == "Selecionar lançamento")).ToArray();
-                foreach (var checkbox in checkboxes)
-                    Click(window, checkbox);
+                for (var i = 0; i < checkboxes.Length; i++)
+                {
+                    Frame(window, $"{frame}-{i + 1}");
+                    Click(window, checkboxes[i]);
+                }
                 Assert.Equal(3, viewModel.Selection.SelectedItems.Count);
                 Assert.True(tagName.Focus());
+                Frame(window, $"{frame}-4");
                 window.KeyTextInput(tag);
                 Frame(window, frame, [search, .. checkboxes, tagName, createTag]);
                 Click(window, createTag);

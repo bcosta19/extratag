@@ -189,7 +189,7 @@ dotnet test
 São 102 testes. Os de interface rodam **sem abrir janela** (Avalonia Headless com renderização
 Skia) e salvam capturas em `tests/Extratag.App.Tests/bin/Debug/net10.0/screenshots/`. As
 imagens e o GIF deste README saem de lá: `tools/update-readme-media.sh` roda os testes e
-monta tudo (precisa do ImageMagick 7 e da fonte Liberation Sans).
+monta tudo (precisa do ImageMagick 7, do Python com Pillow e da fonte Liberation Sans).
 
 ## Arquitetura
 

@@ -49,10 +49,10 @@ for step in "${!steps[@]}"; do
         -font Liberation-Sans -pointsize 22 -fill '#DCE7F3' -annotate +28+64 "$description" \
         -gravity NorthEast -font Liberation-Sans-Bold -pointsize 22 -fill '#A6CFFF' -annotate +28+24 "$progress" \
         -alpha remove -dither None -colors 256 "$work/$name.png"
-    args+=(-delay "$delay" "$work/$name.png")
+    args+=("$name=$delay")
 done
 
-magick "${args[@]}" -loop 0 -layers Optimize "$work/extratag-tour.gif"
+python3 tools/animate-tour.py "$work" "$shots/tour" samples "${args[@]}"
 cp "$work/extratag-tour.gif" docs/extratag-tour.gif
 cp "$shots/04-sugestoes.png" docs/screenshot-claro.png
 cp "$shots/03-tema-escuro.png" docs/screenshot-escuro.png
