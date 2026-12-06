@@ -18,7 +18,7 @@
 > ser lido; veja o [guia de estudo](#guia-de-estudo-o-que-tem-de-c-e-net-aqui).
 
 <p align="center">
-  <img src="docs/extratag-tour.gif" alt="Demonstração: importar os dados de exemplo, criar duas etiquetas, receber sugestões, aceitar todas e filtrar o gráfico" width="900">
+  <img src="docs/extratag-tour.gif" alt="Demonstração em 10 etapas: importar PDFs, buscar e etiquetar lançamentos, revisar sugestões, aceitar ou recusar etiquetas e filtrar o gráfico." width="900">
 </p>
 
 ## Experimente em 2 minutos
@@ -189,7 +189,7 @@ dotnet test
 São 102 testes. Os de interface rodam **sem abrir janela** (Avalonia Headless com renderização
 Skia) e salvam capturas em `tests/Extratag.App.Tests/bin/Debug/net10.0/screenshots/`. As
 imagens e o GIF deste README saem de lá: `tools/update-readme-media.sh` roda os testes e
-monta tudo (precisa do ImageMagick).
+monta tudo (precisa do ImageMagick 7 e da fonte Liberation Sans).
 
 ## Arquitetura
 
