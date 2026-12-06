@@ -1,0 +1,49 @@
+# Ao criar uma tag v* (ex.: git tag v0.1.0 && git push --tags), testa, publica os
+# executáveis de Windows e Linux e cria a release no GitHub com eles.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Só este job escreve no repositório, e só para criar a release.
+    permissions:
+      contents: write
+    steps:
+      # Actions fixadas pelo SHA do commit (a tag pode ser movida); o comentário diz a versão.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Testes
+        run: dotnet test --configuration Release
+
+      # Publicação para Windows a partir do Linux (cross-publish). Sem AOT nem trimming:
+      # o ML.NET gera código em tempo de execução. A licença e os avisos de terceiros vão
+      # junto do executável, como a licença MIT e as das dependências pedem.
+      - name: Publicar
+        run: |
+          for rid in win-x64 linux-x64; do
+            dotnet publish src/Extratag.App -c Release -r "$rid" --self-contained \
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+              -o "publish/$rid"
+            cp LICENSE THIRD-PARTY-NOTICES.md "publish/$rid/"
+          done
+          mkdir dist
+          (cd publish/win-x64 && zip -9 "../../dist/Extratag-${GITHUB_REF_NAME}-win-x64.zip" Extratag.exe LICENSE THIRD-PARTY-NOTICES.md)
+          tar -czf "dist/Extratag-${GITHUB_REF_NAME}-linux-x64.tar.gz" -C publish/linux-x64 Extratag LICENSE THIRD-PARTY-NOTICES.md
+
+      - name: Criar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Extratag $GITHUB_REF_NAME" --generate-notes

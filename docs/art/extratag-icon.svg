@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Ícone do Extratag: uma etiqueta sobre três barras de gráfico, na cor de destaque do app. -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#257DE0"/>
+  <rect x="52" y="150" width="28" height="56" rx="6" fill="#FFFFFF" fill-opacity="0.55"/>
+  <rect x="94" y="122" width="28" height="84" rx="6" fill="#FFFFFF" fill-opacity="0.55"/>
+  <rect x="136" y="164" width="28" height="42" rx="6" fill="#FFFFFF" fill-opacity="0.55"/>
+  <path d="M120 46 H186 a14 14 0 0 1 14 14 V126 a14 14 0 0 1 -4.1 9.9 L158 173.8 a14 14 0 0 1 -19.8 0 L82.2 117.8 a14 14 0 0 1 0 -19.8 L110.1 50.1 A14 14 0 0 1 120 46 Z"
+        fill="#FFFFFF" transform="rotate(0 141 110)"/>
+  <circle cx="170" cy="76" r="12" fill="#257DE0"/>
+</svg>

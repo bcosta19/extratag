@@ -1,0 +1,587 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:Extratag.App.ViewModels"
+        xmlns:views="using:Extratag.App.Views"
+        xmlns:controls="using:Extratag.App.Controls"
+        xmlns:conv="using:Extratag.App.Converters"
+        mc:Ignorable="d" d:DesignWidth="1360" d:DesignHeight="880"
+        x:Class="Extratag.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/extratag.ico"
+        Width="1360" Height="880" MinWidth="1040" MinHeight="680"
+        Background="{DynamicResource PageBrush}">
+
+    <!-- Alt+1…9 aplica/retira a etiqueta daquela posição nos lançamentos selecionados. -->
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Alt+D1" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="1" />
+        <KeyBinding Gesture="Alt+D2" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="2" />
+        <KeyBinding Gesture="Alt+D3" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="3" />
+        <KeyBinding Gesture="Alt+D4" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="4" />
+        <KeyBinding Gesture="Alt+D5" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="5" />
+        <KeyBinding Gesture="Alt+D6" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="6" />
+        <KeyBinding Gesture="Alt+D7" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="7" />
+        <KeyBinding Gesture="Alt+D8" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="8" />
+        <KeyBinding Gesture="Alt+D9" Command="{Binding ToggleTagByShortcutCommand}" CommandParameter="9" />
+    </Window.KeyBindings>
+
+    <!-- A altura da última linha (gráfico) muda no code-behind ao recolher/expandir. -->
+    <Grid Name="RootGrid" RowDefinitions="Auto,*,10,360" Margin="16">
+
+        <!-- ═════ Barra superior ═════ -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,28,0">
+                <Image Source="/Assets/extratag.png" Width="34" Height="34" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Extratag" FontSize="20" FontWeight="Bold" />
+                    <TextBlock Classes="secondary" Text="extratos e faturas, etiquetados" />
+                </StackPanel>
+            </StackPanel>
+
+            <Button Grid.Column="1" Classes="accent" Command="{Binding ImportCommand}" Padding="14,8" VerticalAlignment="Center"
+                    ToolTip.Tip="Escolha PDFs de extratos ou faturas. Também dá para arrastar os arquivos para a janela.">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Classes="icon" Data="{StaticResource IconImport}" />
+                    <TextBlock Text="Importar PDFs…" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Padding="9,10" Margin="6,0,0,0" VerticalAlignment="Center"
+                    ToolTip.Tip="Opções de importação" AutomationProperties.Name="Opções de importação">
+                <Path Classes="icon" Data="{StaticResource IconChevronDown}" />
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel Width="300" Spacing="8">
+                            <TextBlock Classes="h2" Text="Opções de importação" />
+                            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                                       Text="Como ler os sinais dos valores. No automático, o Extratag descobre pelo texto se o PDF é um extrato ou uma fatura." />
+                            <ListBox ItemsSource="{x:Static vm:ImportKindOption.All}" SelectedItem="{Binding SelectedImportKind}" Background="Transparent" />
+                            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                                       Text="PDF com senha? O Extratag pergunta na hora de importar." />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+
+            <Border Grid.Column="4" Classes="badge accent" IsVisible="{Binding IsDemo}" Margin="0,0,12,0"
+                    ToolTip.Tip="Banco temporário com dados fictícios. Nada disso fica salvo quando o app fecha.">
+                <TextBlock Text="DEMONSTRAÇÃO · dados fictícios, apagados ao fechar" />
+            </Border>
+            <Button Grid.Column="5" Content="?" FontWeight="Bold" Width="34" Height="34" CornerRadius="17" Padding="0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center"
+                    ToolTip.Tip="Atalhos de teclado" AutomationProperties.Name="Atalhos de teclado">
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Width="380" Spacing="10">
+                            <TextBlock Classes="h2" Text="Atalhos de teclado" />
+                            <ItemsControl ItemsSource="{x:Static vm:ShortcutViewModel.All}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ShortcutViewModel">
+                                        <Grid ColumnDefinitions="140,*" Margin="0,3">
+                                            <Border Classes="kbd">
+                                                <TextBlock Text="{Binding Keys}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Action}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                                       Text="Fluxo rápido: filtre por &quot;Sem etiqueta&quot;, tecle Alt+número em cada linha e a seleção pula sozinha para a próxima." />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </Grid>
+
+        <!-- ═════ Lista de lançamentos + painel de etiquetas ═════ -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,14,360">
+
+            <Border Grid.Column="0" Classes="card" Padding="0">
+                <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+                    <!-- Busca e filtros -->
+                    <Grid ColumnDefinitions="*,Auto" Margin="12,12,12,8">
+                        <TextBox Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="Filtrar por descrição ou etiqueta"
+                                 ToolTip.Tip="Ctrl+F" AutomationProperties.Name="Filtrar lançamentos">
+                            <TextBox.InnerLeftContent>
+                                <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="10,0,0,0" />
+                            </TextBox.InnerLeftContent>
+                            <TextBox.InnerRightContent>
+                                <Button Theme="{StaticResource IconButton}" Classes="mini" Margin="0,0,6,0"
+                                        IsVisible="{Binding HasSearchText}" Command="{Binding ClearSearchCommand}"
+                                        ToolTip.Tip="Limpar a busca" AutomationProperties.Name="Limpar a busca">
+                                    <Path Classes="icon" Data="{StaticResource IconCloseSmall}" />
+                                </Button>
+                            </TextBox.InnerRightContent>
+                        </TextBox>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <Button Theme="{StaticResource ChipButton}" Margin="0" Classes.on="{Binding IsFilterAll}"
+                                    Command="{Binding ShowFilterCommand}" CommandParameter="{x:Static vm:ListFilter.All}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Todos" />
+                                    <TextBlock Classes="count" Text="{Binding AllCount}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Theme="{StaticResource ChipButton}" Margin="0" Classes.on="{Binding IsFilterUntagged}"
+                                    Command="{Binding ShowFilterCommand}" CommandParameter="{x:Static vm:ListFilter.Untagged}"
+                                    ToolTip.Tip="O que falta etiquetar. Ao etiquetar, a linha sai e a seleção pula para a próxima.">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Sem etiqueta" />
+                                    <TextBlock Classes="count" Text="{Binding UntaggedCount}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Theme="{StaticResource ChipButton}" Margin="0" Classes.on="{Binding IsFilterSuggested}"
+                                    Command="{Binding ShowFilterCommand}" CommandParameter="{x:Static vm:ListFilter.Suggested}"
+                                    ToolTip.Tip="Lançamentos com etiqueta sugerida pelo modelo, esperando você aceitar ou recusar.">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Path Classes="icon" Data="{StaticResource IconSparkle}" Width="14" Height="14" StrokeThickness="1.2" />
+                                    <TextBlock Text="Com sugestão" />
+                                    <TextBlock Classes="count" Text="{Binding SuggestedCount}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Barra de ações: altura fixa para a lista não pular quando a seleção muda -->
+                    <Border Grid.Row="1" Classes="actionBar" Classes.active="{Binding HasSelection}" IsVisible="{Binding !IsEmpty}"
+                            Height="44" Margin="12,0,12,6" CornerRadius="8" Padding="6,0">
+                        <Panel>
+                            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !HasSelection}">
+                                <TextBlock Classes="secondary" VerticalAlignment="Center" Margin="6,0" TextTrimming="CharacterEllipsis"
+                                           Text="Clique numa linha para selecionar. Para várias, marque as caixas à esquerda ou use Ctrl/Shift + clique." />
+                                <Button Grid.Column="1" Classes="accent" Padding="12,6" IsVisible="{Binding IsFilterSuggested}"
+                                        Command="{Binding AcceptAllSuggestionsCommand}"
+                                        ToolTip.Tip="Aplica a etiqueta sugerida a cada lançamento desta lista. Dá para desfazer.">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Path Classes="icon" Data="{StaticResource IconSparkle}" Width="14" Height="14" StrokeThickness="1.2" />
+                                        <TextBlock Text="{Binding AcceptAllSuggestionsLabel}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding HasSelection}">
+                                <Button Theme="{StaticResource IconButton}" Command="{Binding ClearSelectionCommand}"
+                                        ToolTip.Tip="Limpar a seleção (Esc)" AutomationProperties.Name="Limpar a seleção">
+                                    <Path Classes="icon" Data="{StaticResource IconClose}" />
+                                </Button>
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" FontSize="13">
+                                    <Run Text="{Binding SelectionCountText}" FontWeight="SemiBold" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding SelectionTotalText}" FontFeatures="+tnum" />
+                                </TextBlock>
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2">
+                                    <Button Classes="accent" Padding="10,5" Margin="0,0,8,0" IsVisible="{Binding HasSelectionSuggestions}"
+                                            Command="{Binding AcceptSelectedSuggestionsCommand}" ToolTip.Tip="{Binding AcceptSuggestionTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Ellipse Width="9" Height="9" VerticalAlignment="Center" Stroke="{DynamicResource AccentForegroundBrush}" StrokeThickness="1.5"
+                                                     IsVisible="{Binding HasUniformSelectionSuggestion}"
+                                                     Fill="{Binding SelectionSuggestionColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}" />
+                                            <TextBlock Text="{Binding AcceptSuggestionLabel}" VerticalAlignment="Center" />
+                                            <Border Classes="kbd">
+                                                <TextBlock Text="Enter" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Theme="{StaticResource ToolbarButton}" Classes="toolbar" Command="{Binding StartRuleCommand}"
+                                            ToolTip.Tip="Etiquetar automaticamente tudo o que tiver o mesmo trecho na descrição, inclusive nas próximas importações">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Classes="icon" Data="{StaticResource IconRule}" />
+                                            <TextBlock Text="Criar regra…" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.Flyout>
+                                            <Flyout Placement="BottomEdgeAlignedRight">
+                                                <views:RuleEditor />
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                    <Button Theme="{StaticResource ToolbarButton}" Classes="toolbar" Command="{Binding InvertSignCommand}"
+                                            ToolTip.Tip="Corrige uma entrada lida como gasto (ou o contrário)">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Classes="icon" Data="{StaticResource IconInvert}" />
+                                            <TextBlock Text="Inverter sinal" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Theme="{StaticResource ToolbarButton}" Classes="toolbar danger" Command="{Binding DeleteSelectedCommand}"
+                                            ToolTip.Tip="Para linhas que o leitor de PDF pegou por engano (Delete). Dá para desfazer.">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Classes="icon" Data="{StaticResource IconTrash}" />
+                                            <TextBlock Text="Excluir" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Panel>
+                    </Border>
+
+                    <!-- Cabeçalho das colunas -->
+                    <Grid Grid.Row="2" ColumnDefinitions="32,96,*,140,64" Margin="20,0,24,4" IsVisible="{Binding !IsEmpty}">
+                        <CheckBox IsChecked="{Binding AllVisibleSelected}" MinWidth="0" Padding="0" Margin="0,-6,0,-6"
+                                  VerticalAlignment="Center"
+                                  ToolTip.Tip="Selecionar todos os lançamentos da lista" AutomationProperties.Name="Selecionar todos" />
+                        <TextBlock Grid.Column="1" Classes="columnHeader" Text="DATA" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="columnHeader" Text="DESCRIÇÃO" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Classes="columnHeader" Text="VALOR" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4" Classes="columnHeader" Text="IGNORAR" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   ToolTip.Tip="Lançamentos marcados ficam fora dos totais e do gráfico (ex.: pagamento da fatura no extrato)" />
+                    </Grid>
+
+                    <ListBox Grid.Row="3" Classes="transactions" Name="TransactionList"
+                             ItemsSource="{Binding VisibleRows}" Selection="{Binding Selection}" SelectionMode="Multiple"
+                             Margin="8,0,8,8">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TransactionRowViewModel">
+                                <Grid Classes="row" Classes.ignored="{Binding IsIgnored}" ColumnDefinitions="32,96,*,140,64" Background="Transparent">
+                                    <!-- Marcar a caixa soma a linha à seleção, sem desmarcar as outras. -->
+                                    <CheckBox IsChecked="{Binding $parent[ListBoxItem].IsSelected}" VerticalAlignment="Top"
+                                              Margin="0,-6,0,0" MinWidth="0" Padding="0"
+                                              AutomationProperties.Name="Selecionar lançamento" />
+                                    <TextBlock Grid.Column="1" Classes="amount" Text="{Binding DateText}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                                    <StackPanel Grid.Column="2" Spacing="4" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Description}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <ItemsControl ItemsSource="{Binding Tags}" VerticalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="10" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:TagViewModel">
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                                                                     Fill="{Binding ColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}" />
+                                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="Medium" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding HasSuggestion}" VerticalAlignment="Center">
+                                                <Button Theme="{StaticResource SuggestionChip}" Command="{Binding AcceptSuggestionCommand}"
+                                                        ToolTip.Tip="{Binding SuggestionTip}" AutomationProperties.Name="{Binding SuggestionTip}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <Ellipse Width="8" Height="8" StrokeThickness="1.5" VerticalAlignment="Center"
+                                                                 Stroke="{Binding SuggestionColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}" />
+                                                        <TextBlock Text="{Binding SuggestionLabel}" FontSize="12" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Theme="{StaticResource IconButton}" Classes="mini" Command="{Binding DismissSuggestionCommand}"
+                                                        ToolTip.Tip="{Binding DismissSuggestionTip}" AutomationProperties.Name="{Binding DismissSuggestionTip}">
+                                                    <Path Classes="icon" Data="{StaticResource IconCloseSmall}" />
+                                                </Button>
+                                            </StackPanel>
+                                            <Border Classes="badge" IsVisible="{Binding IsIgnored}">
+                                                <TextBlock Text="fora do total" />
+                                            </Border>
+                                            <TextBlock Classes="secondary" FontSize="11" Text="{Binding SourceText}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="3" Classes="amount" Classes.income="{Binding IsIncome}" Text="{Binding AmountText}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Top" FontWeight="Medium" Margin="0,1,0,0" />
+                                    <CheckBox Grid.Column="4" IsChecked="{Binding IsIgnored}" HorizontalAlignment="Center" VerticalAlignment="Top"
+                                              Margin="0,-6,0,0" MinWidth="0" Padding="0"
+                                              ToolTip.Tip="Ignorar: fora dos totais e do gráfico" AutomationProperties.Name="Ignorar nos totais" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Lista vazia por causa do filtro ou da busca -->
+                    <StackPanel Grid.Row="3" IsVisible="{Binding IsFilteredEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Spacing="6" MaxWidth="440" Margin="0,0,0,40">
+                        <TextBlock Text="{Binding FilteredEmptyTitle}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Classes="secondary" FontSize="13" Text="{Binding FilteredEmptyText}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <Button Content="Mostrar todos" Command="{Binding ShowFilterCommand}" CommandParameter="{x:Static vm:ListFilter.All}"
+                                IsVisible="{Binding !IsFilterAll}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <!-- Estado vazio: primeira vez -->
+                    <StackPanel Grid.Row="1" Grid.RowSpan="3" IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Spacing="10" Margin="24,0,24,40">
+                        <Image Source="/Assets/extratag.png" Width="64" Height="64" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                        <TextBlock Text="Nenhum lançamento ainda" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Classes="secondary" FontSize="13" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap"
+                                   Text="Importe ou arraste para cá PDFs de extratos bancários e faturas de cartão.&#10;Tudo fica neste computador: nada é enviado para a internet." />
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,8,0,0">
+                            <Button Classes="accent" Command="{Binding ImportCommand}" Padding="14,8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Path Classes="icon" Data="{StaticResource IconImport}" />
+                                    <TextBlock Text="Importar PDFs…" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Experimentar com dados de exemplo" Command="{Binding ImportDemoCommand}" Padding="14,8" />
+                        </StackPanel>
+                        <TextBlock Classes="secondary" HorizontalAlignment="Center"
+                                   Text="Os exemplos são extratos e faturas fictícios, gerados para testes." />
+                    </StackPanel>
+
+                    <!-- Aviso no rodapé, com "Desfazer" -->
+                    <Border Grid.Row="3" Classes="toast" IsVisible="{Binding IsToastVisible}"
+                            VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="16,0,16,16" MaxWidth="760">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="36" MinWidth="0" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="toastText" Text="{Binding Status}" TextWrapping="Wrap" MaxLines="3"
+                                       VerticalAlignment="Center" Margin="0,4" />
+                            <Button Grid.Column="2" Theme="{StaticResource ToastButton}" Classes="toast" Content="Desfazer" Margin="12,0,0,0"
+                                    IsVisible="{Binding CanUndo}" Command="{Binding UndoCommand}" ToolTip.Tip="Ctrl+Z" />
+                            <Button Grid.Column="3" Theme="{StaticResource ToastButton}" Classes="toast" Margin="2,0,0,0" Command="{Binding DismissToastCommand}"
+                                    ToolTip.Tip="Fechar aviso" AutomationProperties.Name="Fechar aviso">
+                                <Path Classes="icon" Data="{StaticResource IconCloseSmall}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Painel lateral -->
+            <Border Grid.Column="2" Classes="card" Padding="0">
+                <ScrollViewer>
+                    <StackPanel Margin="16" Spacing="10">
+
+                        <!-- Primeiros passos: o caminho até as sugestões aparecerem -->
+                        <Border Classes="steps" IsVisible="{Binding ShowFirstSteps}">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBlock Classes="h2" Text="Primeiros passos" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding FirstStepsProgress}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <Button Grid.Column="2" Theme="{StaticResource IconButton}" Classes="mini" Command="{Binding DismissFirstStepsCommand}"
+                                            ToolTip.Tip="Ocultar os primeiros passos" AutomationProperties.Name="Ocultar os primeiros passos">
+                                        <Path Classes="icon" Data="{StaticResource IconCloseSmall}" />
+                                    </Button>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding FirstSteps}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FirstStepViewModel">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                                                <Border Classes="stepMarker" Classes.done="{Binding IsDone}" Classes.current="{Binding IsCurrent}">
+                                                    <TextBlock Text="{Binding Marker}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Classes="step" Classes.current="{Binding IsCurrent}" Classes.done="{Binding IsDone}"
+                                                           Text="{Binding Text}" TextWrapping="Wrap" Margin="10,1,0,0" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="secondary" TextWrapping="Wrap"
+                                           Text="Aí o Extratag aprende com as suas etiquetas e começa a sugerir as próximas." />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Classes="h2" Text="Etiquetar seleção" />
+                        <TextBlock Classes="selectionHint" Classes.idle="{Binding !HasSelection}" Text="{Binding SelectionSummary}" TextWrapping="Wrap" />
+
+                        <ItemsControl ItemsSource="{Binding Tags}" Classes.dim="{Binding !HasSelection}" Margin="0,2,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TagViewModel">
+                                    <Button Theme="{StaticResource ChipButton}"
+                                            Classes.on="{Binding IsOnAllSelected}" Classes.partial="{Binding IsOnSomeSelected}"
+                                            Command="{Binding ToggleOnSelectionCommand}"
+                                            ToolTip.Tip="{Binding UsageCount, StringFormat='{}{0} lançamentos com esta etiqueta. Botão direito para excluir.'}">
+                                        <Button.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Excluir etiqueta" Command="{Binding DeleteCommand}" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Ellipse Width="9" Height="9" VerticalAlignment="Center"
+                                                     Fill="{Binding ColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}" />
+                                            <TextBlock VerticalAlignment="Center">
+                                                <Run Text="{Binding StateGlyph}" FontWeight="Bold" />
+                                                <Run Text="{Binding Name}" />
+                                            </TextBlock>
+                                            <TextBlock Classes="secondary" FontSize="11" Text="{Binding ShortcutHint}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Text="{Binding NewTagName}" PlaceholderText="Nova etiqueta (Enter cria e aplica)"
+                                     AutomationProperties.Name="Nome da nova etiqueta">
+                                <TextBox.KeyBindings>
+                                    <KeyBinding Gesture="Enter" Command="{Binding CreateTagCommand}" />
+                                </TextBox.KeyBindings>
+                            </TextBox>
+                            <Button Grid.Column="1" Command="{Binding CreateTagCommand}" Margin="8,0,0,0" Padding="10,6"
+                                    ToolTip.Tip="Criar etiqueta (e aplicar à seleção, se houver)">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Path Classes="icon" Data="{StaticResource IconPlus}" />
+                                    <TextBlock Text="Criar" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+                            <Path Classes="icon" Data="{StaticResource IconSparkle}" Width="14" Height="14" StrokeThickness="1.2" />
+                            <TextBlock Classes="h2" FontSize="13" Text="Sugestões automáticas" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding SuggestionInfo}" />
+
+                        <Separator Margin="0,8" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="Regras automáticas" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Theme="{StaticResource ToolbarButton}" Classes="toolbar" Command="{Binding StartRuleCommand}"
+                                    ToolTip.Tip="Criar uma regra (com lançamento selecionado, o trecho já vem preenchido)">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Path Classes="icon" Data="{StaticResource IconPlus}" />
+                                    <TextBlock Text="Nova regra…" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout Placement="LeftEdgeAlignedTop">
+                                        <views:RuleEditor />
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
+                        <TextBlock Classes="secondary" TextWrapping="Wrap"
+                                   Text="Etiquetam sozinhas o que tiver um trecho na descrição, agora e nas próximas importações." />
+                        <ItemsControl ItemsSource="{Binding Rules}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TagRuleViewModel">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2">
+                                        <TextBlock Text="{Binding Pattern}" FontFamily="monospace" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="8,0">
+                                            <TextBlock Classes="secondary" Text="→" />
+                                            <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                                                     Fill="{Binding Tag.ColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}" />
+                                            <TextBlock Text="{Binding Tag.Name}" FontSize="12" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Theme="{StaticResource IconButton}" Classes="mini" Command="{Binding DeleteCommand}"
+                                                ToolTip.Tip="Excluir regra (as etiquetas já aplicadas ficam)" AutomationProperties.Name="Excluir regra">
+                                            <Path Classes="icon" Data="{StaticResource IconCloseSmall}" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <GridSplitter Grid.Row="2" Name="ChartSplitter" Background="Transparent" ResizeDirection="Rows" IsVisible="{Binding IsChartExpanded}" />
+
+        <!-- ═════ Gráfico ═════ -->
+        <Border Grid.Row="3" Classes="card" Margin="0,0,0,0">
+            <Grid RowDefinitions="Auto,Auto,*">
+
+                <!-- Totais do filtro atual -->
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+                    <StackPanel Margin="0,0,40,0">
+                        <TextBlock Classes="statLabel" Text="Gastos no filtro" />
+                        <TextBlock Classes="hero" Text="{Binding TotalExpensesText}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,32,0" VerticalAlignment="Bottom">
+                        <TextBlock Classes="statLabel" Text="Entradas" />
+                        <TextBlock Classes="statValue" Text="{Binding TotalIncomeText}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,32,0" VerticalAlignment="Bottom">
+                        <TextBlock Classes="statLabel" Text="Lançamentos de gasto" />
+                        <TextBlock Classes="statValue" Text="{Binding ExpenseCountText}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" VerticalAlignment="Bottom">
+                        <TextBlock Classes="statLabel" Text="Gastos sem etiqueta" />
+                        <TextBlock Classes="statValue" Text="{Binding UntaggedText}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                        <TextBlock Classes="secondary" Text="Agrupar por" VerticalAlignment="Center" IsVisible="{Binding IsChartExpanded}" />
+                        <ComboBox ItemsSource="{x:Static vm:GranularityOption.All}" SelectedItem="{Binding SelectedGranularity}" Width="120"
+                                  IsVisible="{Binding IsChartExpanded}" />
+                        <Button Theme="{StaticResource IconButton}" Command="{Binding ToggleChartCommand}" Padding="7"
+                                ToolTip.Tip="{Binding ChartToggleTip}" AutomationProperties.Name="{Binding ChartToggleTip}">
+                            <Panel>
+                                <Path Classes="icon" Data="{StaticResource IconChevronDown}" IsVisible="{Binding IsChartExpanded}" />
+                                <Path Classes="icon" Data="{StaticResource IconChevronUp}" IsVisible="{Binding !IsChartExpanded}" />
+                            </Panel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Filtro por etiqueta: sem nada marcado, entram todas -->
+                <WrapPanel Grid.Row="1" Margin="0,12,0,6" IsVisible="{Binding IsChartExpanded}">
+                    <TextBlock Classes="secondary" Text="Filtrar gráfico:" VerticalAlignment="Center" Margin="0,0,10,6" />
+                    <Button Theme="{StaticResource ChipButton}" Classes.on="{Binding IsChartFilterEmpty}"
+                            Command="{Binding ClearChartFilterCommand}" Content="Todas" />
+                    <ItemsControl ItemsSource="{Binding Tags}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TagViewModel">
+                                <Button Theme="{StaticResource ChipButton}" Classes.on="{Binding IsInChartFilter}"
+                                        Command="{Binding ToggleChartFilterCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Ellipse Width="9" Height="9" VerticalAlignment="Center"
+                                                 Fill="{Binding ColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}" />
+                                        <TextBlock VerticalAlignment="Center">
+                                            <Run Text="{Binding FilterGlyph}" FontWeight="Bold" />
+                                            <Run Text="{Binding Name}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Theme="{StaticResource ChipButton}" Classes.on="{Binding ChartIncludesUntagged}"
+                            Command="{Binding ToggleUntaggedFilterCommand}">
+                        <TextBlock>
+                            <Run Text="{Binding UntaggedFilterGlyph}" FontWeight="Bold" />
+                            <Run Text="Sem etiqueta" />
+                        </TextBlock>
+                    </Button>
+                </WrapPanel>
+
+                <Grid Grid.Row="2" ColumnDefinitions="*,28,320" IsVisible="{Binding IsChartExpanded}">
+                    <Grid RowDefinitions="Auto,*">
+                        <TextBlock Classes="columnHeader" Text="{Binding ChartTitle}" Margin="0,0,0,8" />
+                        <controls:ColumnChart Grid.Row="1" Name="SpendingChart" Points="{Binding ChartPoints}"
+                                              BarBrush="{DynamicResource BarBrush}"
+                                              BarHoverBrush="{DynamicResource BarHoverBrush}"
+                                              HoverBandBrush="{DynamicResource HoverBandBrush}"
+                                              GridBrush="{DynamicResource GridlineBrush}"
+                                              BaselineBrush="{DynamicResource BaselineBrush}"
+                                              LabelBrush="{DynamicResource TextSecondaryBrush}"
+                                              TextBrush="{DynamicResource TextPrimaryBrush}"
+                                              TooltipBackground="{DynamicResource SurfaceBrush}"
+                                              TooltipBorderBrush="{DynamicResource BaselineBrush}"
+                                              EmptyText="Nenhum gasto para o filtro atual"
+                                              AutomationProperties.Name="Gráfico de gastos por período" />
+                    </Grid>
+
+                    <Grid Grid.Column="2" RowDefinitions="Auto,*">
+                        <TextBlock Classes="columnHeader" Text="POR ETIQUETA" Margin="0,0,0,8" />
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl ItemsSource="{Binding TagTotals}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TagTotalViewModel">
+                                        <StackPanel Margin="0,0,10,12" Spacing="5" ToolTip.Tip="{Binding CountText}">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0"
+                                                         Fill="{Binding ColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="2" Classes="amount" Text="{Binding TotalText}" FontSize="13" FontWeight="SemiBold" />
+                                            </Grid>
+                                            <controls:MeterBar Fraction="{Binding Fraction}" Height="8"
+                                                               Fill="{Binding ColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}"
+                                                               Track="{DynamicResource GridlineBrush}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

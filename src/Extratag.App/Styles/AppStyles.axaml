@@ -1,0 +1,226 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Cartões: superfícies brancas (ou quase pretas no escuro) sobre o fundo da página. -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!--
+      Cor do texto definida na janela e herdada por tudo dentro dela. Um estilo em todo
+      TextBlock atropelaria a cor que os botões passam ao conteúdo (texto branco no botão
+      azul, vermelho no "Excluir").
+    -->
+    <Style Selector=":is(Window)">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.secondary">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.columnHeader">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.statLabel">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.statValue">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.hero">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.amount">
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.amount.income">
+        <Setter Property="Foreground" Value="{DynamicResource IncomeBrush}" />
+    </Style>
+
+    <!-- Ícones de contorno (geometrias em ControlThemes.axaml). -->
+    <Style Selector="Path.icon">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Stretch" Value="None" />
+        <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- A ordem importa: entre estilos que casam, vale o último. -->
+    <Style Selector="Button:pointerover Path.icon">
+        <Setter Property="Stroke" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.toolbar Path.icon">
+        <Setter Property="Stroke" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.toolbar.danger Path.icon">
+        <Setter Property="Stroke" Value="{DynamicResource DangerTextBrush}" />
+    </Style>
+    <Style Selector="Button.toast Path.icon">
+        <Setter Property="Stroke" Value="{DynamicResource ToastTextBrush}" />
+    </Style>
+    <!-- No botão de destaque o ícone segue a cor do texto do tema (branco no claro, preto no escuro). -->
+    <Style Selector="Button.accent Path.icon">
+        <Setter Property="Stroke" Value="{DynamicResource AccentForegroundBrush}" />
+    </Style>
+
+    <!-- Rótulo de campo em formulários pequenos (regra automática). -->
+    <Style Selector="TextBlock.fieldLabel">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,4,0,-4" />
+    </Style>
+
+    <!-- Tecla desenhada ("Enter", "Ctrl+Z") em botões e na lista de atalhos. -->
+    <Style Selector="Border.kbd">
+        <Setter Property="BorderBrush" Value="{DynamicResource BaselineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="5,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.kbd > TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.accent Border.kbd">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentForegroundBrush}" />
+        <Setter Property="Opacity" Value="0.75" />
+    </Style>
+
+    <!-- Selo pequeno ("fora do total", "DEMONSTRAÇÃO"). -->
+    <Style Selector="Border.badge">
+        <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge > TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Border.badge.accent">
+        <Setter Property="Background" Value="{DynamicResource SelectionBarBrush}" />
+    </Style>
+    <Style Selector="Border.badge.accent > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Barra de ações acima da lista: neutra sem seleção, azulada com seleção. -->
+    <Style Selector="Border.actionBar">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.actionBar.active">
+        <Setter Property="Background" Value="{DynamicResource SelectionBarBrush}" />
+    </Style>
+
+    <!-- Painel de etiquetas: sem seleção, as etiquetas ficam esmaecidas e o convite em destaque. -->
+    <Style Selector="ItemsControl.dim">
+        <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="TextBlock.selectionHint">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.selectionHint.idle">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Cartão "Primeiros passos". -->
+    <Style Selector="Border.steps">
+        <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="Border.stepMarker">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BaselineBrush}" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.stepMarker > TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.stepMarker.current">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.stepMarker.current > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="Border.stepMarker.done">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.stepMarker.done > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}" />
+    </Style>
+    <Style Selector="TextBlock.step">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.step.current">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.step.done">
+        <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+
+    <!-- Aviso no rodapé da lista. -->
+    <Style Selector="Border.toast">
+        <Setter Property="Background" Value="{DynamicResource ToastBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,6,6,6" />
+        <Setter Property="BoxShadow" Value="0 6 20 0 #40000000" />
+    </Style>
+    <Style Selector="Border.toast TextBlock.toastText">
+        <Setter Property="Foreground" Value="{DynamicResource ToastTextBrush}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- Contagem ao lado do nome nos filtros da lista. -->
+    <Style Selector="TextBlock.count">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+
+    <!-- Lançamento ignorado (fora dos totais) fica esmaecido. -->
+    <Style Selector="Grid.row.ignored">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <Style Selector="ListBox.transactions">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.transactions ListBoxItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+</Styles>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Regras de negócio sem dependência de interface: PDF, parser, banco e relatórios. -->
+  <ItemGroup>
+    <PackageReference Include="PdfPig" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.ML" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Extratag.Core.Tests" />
+  </ItemGroup>
+</Project>

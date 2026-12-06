@@ -1,0 +1,41 @@
+<!--
+  Formulário de regra automática. Vive dentro de um Flyout e é aberto de dois lugares:
+  pela barra de ações (já com o trecho do lançamento selecionado) e pelo painel de regras.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Extratag.App.ViewModels"
+             xmlns:conv="using:Extratag.App.Converters"
+             x:Class="Extratag.App.Views.RuleEditor"
+             x:DataType="vm:MainWindowViewModel"
+             Width="320">
+    <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="Nova regra automática" />
+        <TextBlock Classes="secondary" TextWrapping="Wrap"
+                   Text="Quando a descrição contém o trecho (palavras inteiras, sem ligar para acentos), a etiqueta é aplicada aos lançamentos de agora e aos próximos importados." />
+
+        <TextBlock Classes="fieldLabel" Text="A descrição contém" />
+        <TextBox Name="PatternBox" Text="{Binding NewRulePattern}" PlaceholderText="ex.: UBER" />
+
+        <TextBlock Classes="fieldLabel" Text="Aplicar a etiqueta" />
+        <ComboBox ItemsSource="{Binding Tags}" SelectedItem="{Binding NewRuleTag}"
+                  PlaceholderText="Escolha a etiqueta" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:TagViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Ellipse Width="9" Height="9" VerticalAlignment="Center"
+                                 Fill="{Binding ColorSlot, Converter={x:Static conv:TagColorConverter.Instance}}" />
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding !Tags.Count}"
+                   Text="Crie uma etiqueta primeiro, no painel à direita." />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+            <Button Content="Cancelar" Click="OnCancel" />
+            <Button Classes="accent" Content="Criar regra" Command="{Binding CreateRuleCommand}" Click="OnCreate" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

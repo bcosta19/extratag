@@ -1,0 +1,241 @@
+<!--
+  ControlTheme próprio para os "chips" de etiqueta. Com um template nosso, o visual
+  não depende dos detalhes internos do tema Fluent.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      Ícones vetoriais desenhados num quadrado de 16×16 e pintados só com contorno (veja o
+      estilo Path.icon). Vetor em vez de emoji ou fonte de símbolos: fica igual em qualquer
+      sistema e acompanha a cor do tema.
+    -->
+    <StreamGeometry x:Key="IconSearch">M 11 6.5 A 4.5 4.5 0 1 1 2 6.5 A 4.5 4.5 0 1 1 11 6.5 Z M 10 10 L 14 14</StreamGeometry>
+    <StreamGeometry x:Key="IconClose">M 4 4 L 12 12 M 12 4 L 4 12</StreamGeometry>
+    <StreamGeometry x:Key="IconCloseSmall">M 5 5 L 11 11 M 11 5 L 5 11</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronDown">M 4 6 L 8 10 L 12 6</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronUp">M 4 10 L 8 6 L 12 10</StreamGeometry>
+    <StreamGeometry x:Key="IconImport">M 8 1.5 L 8 10 M 4.5 6.5 L 8 10 L 11.5 6.5 M 2 10.5 L 2 14 L 14 14 L 14 10.5</StreamGeometry>
+    <StreamGeometry x:Key="IconRule">M 9 1.5 L 3.5 9 L 8 9 L 7 14.5 L 12.5 7 L 8 7 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconInvert">M 4.5 2 L 4.5 14 M 2 4.5 L 4.5 2 L 7 4.5 M 11.5 14 L 11.5 2 M 9 11.5 L 11.5 14 L 14 11.5</StreamGeometry>
+    <StreamGeometry x:Key="IconTrash">M 2.5 4 L 13.5 4 M 6 4 L 6 2.5 L 10 2.5 L 10 4 M 4 4 L 4.8 13.5 L 11.2 13.5 L 12 4</StreamGeometry>
+    <StreamGeometry x:Key="IconSparkle">M 8 1.5 L 9.3 6.7 L 14.5 8 L 9.3 9.3 L 8 14.5 L 6.7 9.3 L 1.5 8 L 6.7 6.7 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPlus">M 8 3 L 8 13 M 3 8 L 13 8</StreamGeometry>
+    <ControlTheme x:Key="ChipButton" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  Background="{TemplateBinding Background}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ChipHoverBrush}" />
+        </Style>
+        <!-- "on": etiqueta aplicada a todos os selecionados (ou ativa no filtro do gráfico). -->
+        <Style Selector="^.on">
+            <Setter Property="Background" Value="{DynamicResource ChipActiveBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <!-- "partial": aplicada só a parte dos selecionados. -->
+        <Style Selector="^.partial">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </ControlTheme>
+
+    <!--
+      Sugestão de etiqueta numa linha: contorno tracejado e bolinha vazada, para não se
+      confundir com uma etiqueta aplicada (que tem bolinha cheia e nenhum contorno).
+      Border não desenha tracejado; por isso o contorno é um Rectangle com StrokeDashArray.
+    -->
+    <ControlTheme x:Key="SuggestionChip" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SuggestionBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Padding" Value="8,3,10,3" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Rectangle RadiusX="12" RadiusY="12" Fill="{TemplateBinding Background}"
+                               Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1" StrokeDashArray="3,2" />
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                  Foreground="{TemplateBinding Foreground}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      HorizontalContentAlignment="Center"
+                                      VerticalContentAlignment="Center" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ChipHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Botão discreto, só texto, para ações secundárias (remover regra, sugerir da seleção). -->
+    <ControlTheme x:Key="GhostButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  Background="{TemplateBinding Background}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ChipHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </ControlTheme>
+    <!-- Botão só com ícone (fechar, limpar, abrir opções). -->
+    <ControlTheme x:Key="IconButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="5" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  Background="{TemplateBinding Background}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ChipHoverBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible">
+            <Setter Property="Background" Value="{DynamicResource ChipHoverBrush}" />
+        </Style>
+        <!-- Versão mínima, ao lado da sugestão de uma linha. -->
+        <Style Selector="^.mini">
+            <Setter Property="Padding" Value="3" />
+            <Setter Property="CornerRadius" Value="11" />
+        </Style>
+    </ControlTheme>
+
+    <!--
+      Botões da barra de ações da seleção: ícone + texto, sem moldura. Use junto com a
+      classe "toolbar" (e "danger" para excluir): ControlTheme não aceita seletor de
+      descendente, então a cor do ícone fica nos estilos de AppStyles.axaml.
+    -->
+    <ControlTheme x:Key="ToolbarButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <!-- Borda transparente reservada: o contorno de foco aparece sem mudar o tamanho do botão. -->
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="7,4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  Background="{TemplateBinding Background}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ChipHoverBrush}" />
+        </Style>
+        <!-- Foco pelo teclado: contorno em AccentTextBrush, com mais de 4,5:1 sobre a barra ativa e sobre a superfície nos dois temas. -->
+        <Style Selector="^:focus-visible">
+            <Setter Property="Background" Value="{DynamicResource ChipHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+        </Style>
+        <Style Selector="^.danger">
+            <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Botões dentro do aviso do rodapé ("Desfazer" e fechar), que tem fundo invertido. Use com a classe "toast". -->
+    <ControlTheme x:Key="ToastButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ToastActionBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  Background="{TemplateBinding Background}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ToastHoverBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible">
+            <Setter Property="Background" Value="{DynamicResource ToastHoverBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

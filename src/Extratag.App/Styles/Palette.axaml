@@ -1,0 +1,84 @@
+<!--
+  Cores do app. A paleta categórica das etiquetas e as cores de gráfico vêm de uma
+  paleta validada para daltonismo, com uma variante própria para o tema escuro
+  (não é uma simples inversão). A ordem das 8 cores é fixa: a etiqueta N sempre
+  recebe a cor N, e a partir da 9ª as etiquetas ficam cinza.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="PageBrush" Color="#F4F4F2" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#191919" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#666666" />
+            <SolidColorBrush x:Key="GridlineBrush" Color="#E7E7E7" />
+            <SolidColorBrush x:Key="BaselineBrush" Color="#C2C2C2" />
+            <SolidColorBrush x:Key="HairlineBrush" Color="#1A0B0B0B" />
+            <SolidColorBrush x:Key="IncomeBrush" Color="#006C10" />
+            <SolidColorBrush x:Key="BarBrush" Color="#257DE0" />
+            <SolidColorBrush x:Key="BarHoverBrush" Color="#1B64BE" />
+            <SolidColorBrush x:Key="HoverBandBrush" Color="#0F257DE0" />
+            <SolidColorBrush x:Key="ChipBrush" Color="#F1F1EF" />
+            <SolidColorBrush x:Key="ChipHoverBrush" Color="#E6E6E3" />
+            <SolidColorBrush x:Key="ChipActiveBrush" Color="#DCEBFD" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#257DE0" />
+            <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Tag0Brush" Color="#257DE0" />
+            <SolidColorBrush x:Key="Tag1Brush" Color="#F47230" />
+            <SolidColorBrush x:Key="Tag2Brush" Color="#00B894" />
+            <SolidColorBrush x:Key="Tag3Brush" Color="#F2A600" />
+            <SolidColorBrush x:Key="Tag4Brush" Color="#EE7FAC" />
+            <SolidColorBrush x:Key="Tag5Brush" Color="#008A17" />
+            <SolidColorBrush x:Key="Tag6Brush" Color="#6A4CE2" />
+            <SolidColorBrush x:Key="Tag7Brush" Color="#EC4647" />
+            <SolidColorBrush x:Key="TagNeutralBrush" Color="#9C9C9C" />
+            <!-- Contorno da sugestão: contraste de 3:1 com a superfície (exigência para bordas que identificam um controle). -->
+            <SolidColorBrush x:Key="SuggestionBorderBrush" Color="#949494" />
+            <!-- Aviso no rodapé: invertido em relação à página, para se destacar sem cor de alerta. -->
+            <SolidColorBrush x:Key="ToastBrush" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="ToastTextBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ToastActionBrush" Color="#8CC2FF" />
+            <SolidColorBrush x:Key="ToastHoverBrush" Color="#1FFFFFFF" />
+            <!-- Barra de ações com seleção ativa e o passo atual dos primeiros passos. -->
+            <SolidColorBrush x:Key="SelectionBarBrush" Color="#EAF3FE" />
+            <SolidColorBrush x:Key="AccentTextBrush" Color="#1B64BE" />
+            <SolidColorBrush x:Key="DangerTextBrush" Color="#C42B2B" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="PageBrush" Color="#0B0B0B" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#191919" />
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#EFEFEF" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9C9C9C" />
+            <SolidColorBrush x:Key="GridlineBrush" Color="#303030" />
+            <SolidColorBrush x:Key="BaselineBrush" Color="#474747" />
+            <SolidColorBrush x:Key="HairlineBrush" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="IncomeBrush" Color="#53C556" />
+            <SolidColorBrush x:Key="BarBrush" Color="#338CED" />
+            <SolidColorBrush x:Key="BarHoverBrush" Color="#6AABF1" />
+            <SolidColorBrush x:Key="HoverBandBrush" Color="#14338CED" />
+            <SolidColorBrush x:Key="ChipBrush" Color="#262626" />
+            <SolidColorBrush x:Key="ChipHoverBrush" Color="#303030" />
+            <SolidColorBrush x:Key="ChipActiveBrush" Color="#16304F" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#338CED" />
+            <SolidColorBrush x:Key="AccentForegroundBrush" Color="#0B0B0B" />
+            <SolidColorBrush x:Key="Tag0Brush" Color="#338CED" />
+            <SolidColorBrush x:Key="Tag1Brush" Color="#E76624" />
+            <SolidColorBrush x:Key="Tag2Brush" Color="#00A888" />
+            <SolidColorBrush x:Key="Tag3Brush" Color="#D28E05" />
+            <SolidColorBrush x:Key="Tag4Brush" Color="#E24D8B" />
+            <SolidColorBrush x:Key="Tag5Brush" Color="#0AAC23" />
+            <SolidColorBrush x:Key="Tag6Brush" Color="#9887EF" />
+            <SolidColorBrush x:Key="Tag7Brush" Color="#EB6263" />
+            <SolidColorBrush x:Key="TagNeutralBrush" Color="#6E6E6E" />
+            <SolidColorBrush x:Key="SuggestionBorderBrush" Color="#6B6B6B" />
+            <SolidColorBrush x:Key="ToastBrush" Color="#EFEFEF" />
+            <SolidColorBrush x:Key="ToastTextBrush" Color="#191919" />
+            <SolidColorBrush x:Key="ToastActionBrush" Color="#1B64BE" />
+            <SolidColorBrush x:Key="ToastHoverBrush" Color="#14000000" />
+            <SolidColorBrush x:Key="SelectionBarBrush" Color="#132A45" />
+            <SolidColorBrush x:Key="AccentTextBrush" Color="#6AABF1" />
+            <SolidColorBrush x:Key="DangerTextBrush" Color="#F07878" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
